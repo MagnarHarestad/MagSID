@@ -200,5 +200,8 @@ public sealed class Instrument
         AttackDecay = 0x00,
         SustainRelease = 0xF0,
         ArpeggioEnding = ArpeggioEnding.Root,
+        // GoatTracker's hard restart: the gate goes off with the waveform kept (not cleared to
+        // $08) before the envelope reset - the default for what "Add" hands you.
+        SoftHardRestart = true,
     };
 }
