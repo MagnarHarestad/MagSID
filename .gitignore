@@ -33,3 +33,18 @@ tools/ImportBench/results/
 
 # The MSIX build: its publish, layout and package, and the Store identity from Partner Center.
 packaging/msix/out/
+
+# Local only: the admin token and its PDF, and a scratch folder.
+website-messages/admin.txt
+website-messages/MagSID-messages-admin.pdf
+Temp/
+
+# Local test songs.
+SongData/DnB.s
+SongData/DnB2.s
+SongData/Flight Path.s
+SongData/Invaders.s
+SongData/PowerBass.s
+SongData/Psych8580-test.s
+SongData/UltraTest.s
+SongData/tilmagnar.s
