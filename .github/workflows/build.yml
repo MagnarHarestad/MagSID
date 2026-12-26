@@ -13,7 +13,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # An Intel Mac, here and for the Mac builds below: GitHub is often short of Apple Silicon
+        # runners (macos-latest) and gives a job up after 15 minutes in the queue. .NET builds for
+        # either architecture from the other.
+        os: [windows-latest, macos-26-intel, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +39,7 @@ jobs:
 
   sidplay:
     needs: test
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     strategy:
       matrix:
         rid: [osx-arm64, osx-x64]
@@ -54,7 +57,7 @@ jobs:
 
   macos-app:
     needs: test
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     strategy:
       matrix:
         rid: [osx-arm64, osx-x64]
