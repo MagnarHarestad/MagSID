@@ -134,9 +134,11 @@ dotnet build MagSid.sln
 dotnet test MagSid.sln
 ```
 
-A tag `v1.7` makes `.github/workflows/release.yml` build the packages for every system - the Mac app
-for Apple Silicon and Intel, Windows and Linux, each with .NET inside - and open a draft release with
-them. `packaging/portable/package.sh` and `packaging/macos/package.sh` do the same by hand.
+`tools/Release.ps1 -Notes notes.md` releases the version in the project file. It runs the tests, builds the
+Windows and Linux packages on the PC it runs on, both at once, and opens a draft release with them. The Mac
+app, for Apple Silicon and Intel, can only be made on a Mac: `.github/workflows/macos-release.yml` builds it
+on GitHub and adds it to the draft, which is then published. Each package has .NET inside.
+`tools/Build-Packages.ps1` only builds the Windows and Linux packages, into `out/`.
 
 **Measuring how smoothly it draws.** Set `MAGSID_FRAMEPROBE` to a log file and open a song, and the
 editor plays it silently, measures 1500 displayed frames and closes. The log has the frame gaps, each

@@ -2,6 +2,7 @@
 # Builds the editor for Windows or Linux as one self-contained executable and packs it.
 #   packaging/portable/package.sh win-x64 0.2      -> out/win-x64/MagSID-0.2-windows-x64.zip
 #   packaging/portable/package.sh linux-x64 0.2    -> out/linux-x64/MagSID-0.2-linux-x64.tar.gz
+# Both are built on a Windows PC, from Git Bash; tools/Build-Packages.ps1 builds the two at once.
 # Nothing to install first: .NET is inside, and the native libraries (Skia, PortAudio) unpack
 # themselves on first start.
 set -euo pipefail
@@ -12,8 +13,14 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$root/out/$rid"
 dir="$out/MagSID-$version"
 
+# How many things to build at once; everything the processor has, if nobody says.
+workers="${WORKERS:-$(nproc)}"
+
 rm -rf "$out"
+# Each system has a build folder of its own, kept for the next time, so that both can be built at
+# once without writing over each other's files.
 dotnet publish "$root/src/MagSid.Editor.Avalonia" -c Release -r "$rid" --self-contained true \
+  -m:"$workers" --artifacts-path "$root/out/build/$rid" \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   -p:DebugType=none -p:Version="$version" -o "$dir"
 
@@ -22,7 +29,8 @@ cp "$root/LICENSE" "$dir/"
 case "$rid" in
   win-*)
     package="$out/MagSID-$version-windows-${rid#win-}.zip"
-    (cd "$out" && 7z a -tzip -bso0 "$package" "MagSID-$version" >/dev/null)
+    # Windows' own tar, which writes a .zip as well; Git Bash's does not.
+    (cd "$out" && "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -a -cf "$(basename "$package")" "MagSID-$version")
     ;;
   linux-*)
     # A launcher entry and the icon, for whoever wants it in their menu (see README.txt).
@@ -48,9 +56,17 @@ To have it in the desktop menu:
   install -Dm644 magsid.png ~/.local/share/icons/hicolor/256x256/apps/magsid.png
   install -Dm644 magsid.desktop ~/.local/share/applications/magsid.desktop
 README
-    chmod +x "$dir/MagSID"
     package="$out/MagSID-$version-linux-${rid#linux-}.tar.gz"
-    tar -C "$out" -czf "$package" "MagSID-$version"
+    # Windows keeps no mark for what may be run, so the archive is told: the folder and the program
+    # may, the other files are only read.
+    name="MagSID-$version"
+    (
+      cd "$out"
+      tar --owner=0 --group=0 --mode=755 --no-recursion -cf package.tar "$name" "$name/MagSID"
+      tar --owner=0 --group=0 --mode=644 --exclude="$name/MagSID" -rf package.tar "$name"/*
+      gzip -9 -c package.tar > "$package"
+      rm package.tar
+    )
     ;;
   *)
     echo "Unknown runtime $rid" >&2
