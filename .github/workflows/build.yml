@@ -2,10 +2,9 @@ name: build
 
 # The engine and its tests on all three systems, and the terminal SID player built for each.
 # The WinForms editor is Windows-only and is left to the Windows job.
+# Only when it is started by hand on GitHub (Actions, build, Run workflow): Windows and Linux are built
+# and tested locally.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:
